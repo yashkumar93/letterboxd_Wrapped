@@ -1,0 +1,83 @@
+{
+  "checks": [
+    {
+      "viewport": "desktop",
+      "preference": "normal",
+      "revealTiming": {
+        "longestFrameGapMs": 33,
+        "framesOver25ms": 1,
+        "longAnimationFramesMs": []
+      },
+      "entranceTiming": {
+        "longestFrameGapMs": 17,
+        "framesOver25ms": 0,
+        "longAnimationFramesMs": []
+      },
+      "exitTiming": {
+        "longestFrameGapMs": 17,
+        "framesOver25ms": 0,
+        "longAnimationFramesMs": []
+      }
+    },
+    {
+      "viewport": "desktop",
+      "preference": "reduced",
+      "revealTiming": {
+        "longestFrameGapMs": 33,
+        "framesOver25ms": 2,
+        "longAnimationFramesMs": [
+          50
+        ]
+      },
+      "entranceTiming": {
+        "longestFrameGapMs": 17,
+        "framesOver25ms": 0,
+        "longAnimationFramesMs": []
+      },
+      "exitTiming": {
+        "longestFrameGapMs": 17,
+        "framesOver25ms": 0,
+        "longAnimationFramesMs": []
+      }
+    },
+    {
+      "viewport": "mobile",
+      "preference": "normal",
+      "revealTiming": {
+        "longestFrameGapMs": 33,
+        "framesOver25ms": 1,
+        "longAnimationFramesMs": []
+      },
+      "entranceTiming": {
+        "longestFrameGapMs": 17,
+        "framesOver25ms": 0,
+        "longAnimationFramesMs": []
+      },
+      "exitTiming": {
+        "longestFrameGapMs": 17,
+        "framesOver25ms": 0,
+        "longAnimationFramesMs": []
+      }
+    },
+    {
+      "viewport": "mobile",
+      "preference": "reduced",
+      "revealTiming": {
+        "longestFrameGapMs": 33,
+        "framesOver25ms": 1,
+        "longAnimationFramesMs": []
+      },
+      "entranceTiming": {
+        "longestFrameGapMs": 17,
+        "framesOver25ms": 0,
+        "longAnimationFramesMs": []
+      },
+      "exitTiming": {
+        "longestFrameGapMs": 17,
+        "framesOver25ms": 0,
+        "longAnimationFramesMs": []
+      }
+    }
+  ],
+  "limitations": "Unthrottled production build in isolated Windows Chromium. One 850 ms frame callback sample per interaction. No physical phone or hardware rendering measurements."
+}

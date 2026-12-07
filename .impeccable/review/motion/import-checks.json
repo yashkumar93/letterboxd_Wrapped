@@ -1,0 +1,15 @@
+{
+  "progressValues": [
+    0,
+    1,
+    2,
+    3,
+    6,
+    7
+  ],
+  "maximum": 8,
+  "spatialAnimations": 0,
+  "fallbackOnMissingShard": true,
+  "retrySucceeded": true,
+  "runtimeErrors": []
+}
