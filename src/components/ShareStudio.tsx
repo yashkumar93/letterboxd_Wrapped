@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { Clipboard, Download, Share2 } from "lucide-react";
 import { paintPoster, posterCell } from "@/lib/posters";
 import { recordCredits } from "@/lib/credits-video";
 import { fourWordReview } from "@/lib/review-voice";
@@ -536,9 +537,9 @@ export function ShareStudio({
   });
 
   return (
-    <section id="share-studio" className="studio ambient-section">
+    <section id="share-studio" className="studio ambient-section" aria-labelledby="share-studio-title">
       <AmbientSectionParticles variant="panel" seed="share-studio" />
-      <h2>Share Studio</h2>
+      <h2 id="share-studio-title">Share Studio</h2>
       <div className="studio-layout">
         <div className="studio-settings">
           <div className="tools">
@@ -635,6 +636,7 @@ export function ShareStudio({
           )}
         </div>
         <div className="preview-well">
+          <h3>Preview</h3>
           <div
             className="preview-frame"
             style={{ width: (560 * width) / height }}
@@ -662,28 +664,29 @@ export function ShareStudio({
           </div>
         </div>
         <div className="studio-actions">
-          <div className="tools">
-            {[
-              "Save PNG",
-              "Copy PNG",
-              "Share PNG",
-              "Save all",
-              ...(!publicPreview ? ["Create preview link"] : []),
-              ...(!publicPreview && (kind === "Trailer" || kind === "End credits") &&
-              process.env.NEXT_PUBLIC_ENABLE_VIDEO !== "false"
-                ? ["Save video"]
-                : []),
-            ].map((m) => (
-              <button
-                className={m === "Save PNG" ? "primary" : undefined}
-                disabled={working}
-                key={m}
-                onClick={() => action(m)}
-              >
-                {m}
-              </button>
-            ))}
+          <div className="tools studio-primary-actions">
+            <button type="button" className="primary" disabled={working} onClick={() => action("Save PNG")}>
+              <Download size={16} aria-hidden="true" /> Save PNG
+            </button>
+            <button type="button" disabled={working} onClick={() => action("Copy PNG")}>
+              <Clipboard size={16} aria-hidden="true" /> Copy PNG
+            </button>
+            <button type="button" disabled={working} onClick={() => action("Share PNG")}>
+              <Share2 size={16} aria-hidden="true" /> Share PNG
+            </button>
           </div>
+          <details className="studio-more-actions">
+            <summary>More export options</summary>
+            <div className="tools">
+              <button type="button" disabled={working} onClick={() => action("Save all")}>Save all</button>
+              {!publicPreview && (
+                <button type="button" disabled={working} onClick={() => action("Create preview link")}>Create preview link</button>
+              )}
+              {!publicPreview && (kind === "Trailer" || kind === "End credits") && process.env.NEXT_PUBLIC_ENABLE_VIDEO !== "false" && (
+                <button type="button" disabled={working} onClick={() => action("Save video")}>Save video</button>
+              )}
+            </div>
+          </details>
           <small>
             {publicPreview
               ? "Share cards show that the stats came from a recent public feed."

@@ -21,8 +21,9 @@ export function QuickPeek({
   return (
     <div className="search-box">
       <form
-        id="recap-lookup-form"
         className="profile-lookup"
+        role="search"
+        aria-label="Find a Letterboxd recap"
         onSubmit={(event) => {
           event.preventDefault();
           const username = String(
@@ -31,15 +32,15 @@ export function QuickPeek({
           if (!disabled && username) onLookup(username);
         }}
       >
-        <label htmlFor="letterboxd-username" className="sr-only">
-          Letterboxd username
-        </label>
+        <label htmlFor="letterboxd-username" className="sr-only">Letterboxd username</label>
         <div className="search-pill">
           <Search size={19} className="search-icon" aria-hidden="true" />
           <input
             id="letterboxd-username"
+            type="search"
             name="username"
-            placeholder="Enter your Letterboxd username…"
+            placeholder="Search by username"
+            enterKeyHint="search"
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
@@ -48,21 +49,16 @@ export function QuickPeek({
             disabled={disabled}
           />
         </div>
+        <div className="search-actions">
+          <button className="primary search-submit" type="submit" disabled={disabled}>
+            {busy ? "Opening your recap…" : "See my recap"}
+            <ArrowRight size={17} aria-hidden="true" />
+          </button>
+          {secondaryAction}
+        </div>
       </form>
-      <div className="search-actions">
-        <button
-          className="primary search-submit"
-          type="submit"
-          form="recap-lookup-form"
-          disabled={disabled}
-        >
-          {busy ? "Opening your recap…" : "See my recap"}
-          <ArrowRight size={17} aria-hidden="true" />
-        </button>
-        {secondaryAction}
-      </div>
-      {exportMeta}
       {status}
+      {exportMeta}
     </div>
   );
 }

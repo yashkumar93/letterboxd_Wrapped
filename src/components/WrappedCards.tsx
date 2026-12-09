@@ -37,6 +37,8 @@ export function WrappedCards({
 }) {
   const [index, setIndex] = useState(0);
   const [opened, setOpened] = useState(false);
+  const [direction, setDirection] = useState<"forward" | "backward" | null>(null);
+  const lastNavigation = useRef(-Infinity);
   const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState("");
   const cardElement = useRef<HTMLElement>(null);
@@ -134,9 +136,16 @@ export function WrappedCards({
   const card = cards[index];
   const updatingCard = matchingMetadata && ["after-hours", "marquee", "credits-roll"].includes(card.theme);
 
-  function step(direction: number) {
-    if (saving) return;
-    setIndex((current) => Math.min(cards.length - 1, Math.max(0, current + direction)));
+  function showCard(next: number, animate = false) {
+    const target = Math.min(cards.length - 1, Math.max(0, next));
+    if (saving || target === index) return;
+
+    const now = performance.now();
+    const canAnimate = animate && now - lastNavigation.current >= 180;
+    lastNavigation.current = now;
+    setOpened(true);
+    setDirection(canAnimate ? (target > index ? "forward" : "backward") : null);
+    setIndex(target);
   }
 
   async function saveCard() {
@@ -196,7 +205,7 @@ export function WrappedCards({
           if (event.target !== event.currentTarget) return;
           if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
             event.preventDefault();
-            step(event.key === "ArrowLeft" ? -1 : 1);
+            showCard(index + (event.key === "ArrowLeft" ? -1 : 1));
           }
         }}
       >
@@ -205,6 +214,7 @@ export function WrappedCards({
           ref={cardElement}
           className="wrapped-card"
           data-card={card.theme}
+          data-direction={direction ?? undefined}
           onTouchStart={(event) => {
             const finger = event.touches.length === 1 ? event.touches[0] : null;
             touch.current = finger ? { x: finger.clientX, y: finger.clientY } : null;
@@ -216,7 +226,9 @@ export function WrappedCards({
             if (!start || event.touches.length || event.changedTouches.length !== 1) return;
             const x = event.changedTouches[0].clientX - start.x;
             const y = event.changedTouches[0].clientY - start.y;
-            if (Math.abs(x) >= 45 && Math.abs(x) > Math.abs(y) * 1.35) step(x > 0 ? -1 : 1);
+            if (Math.abs(x) >= 45 && Math.abs(x) > Math.abs(y) * 1.35) {
+              showCard(index + (x > 0 ? -1 : 1), true);
+            }
           }}
         >
           <div className="wrapped-card-art" aria-hidden="true" />
@@ -240,7 +252,7 @@ export function WrappedCards({
           </div>
         </article>
         <div className="wrapped-controls">
-          <button className="wrapped-previous" type="button" onClick={() => step(-1)} disabled={saving || index === 0} aria-label="Previous card">
+          <button className="wrapped-previous" type="button" onClick={(event) => showCard(index - 1, event.detail > 0)} disabled={saving || index === 0} aria-label="Previous card">
             <ArrowLeft size={19} aria-hidden="true" />
             <span className="wrapped-nav-text" aria-hidden="true">Previous</span>
           </button>
@@ -252,12 +264,14 @@ export function WrappedCards({
                 aria-label={label}
                 aria-current={i === index ? "step" : undefined}
                 disabled={saving}
-                onClick={() => setIndex(i)}
-              />
+                onClick={() => showCard(i)}
+              >
+                <span aria-hidden="true">{label}</span>
+              </button>
             ))}
           </div>
           <p role="status" className="wrapped-count">{index + 1} of {cards.length}<span className="sr-only">. {card.label}</span></p>
-          <button className="wrapped-next" type="button" onClick={() => step(1)} disabled={saving || index === cards.length - 1} aria-label="Next card">
+          <button className="wrapped-next" type="button" onClick={(event) => showCard(index + 1, event.detail > 0)} disabled={saving || index === cards.length - 1} aria-label="Next card">
             <span className="wrapped-nav-text" aria-hidden="true">Next</span>
             <ArrowRight size={19} aria-hidden="true" />
           </button>

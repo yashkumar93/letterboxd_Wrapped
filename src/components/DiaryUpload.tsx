@@ -59,9 +59,6 @@ export function DiaryUploadMeta({
           <LockKeyhole size={14} aria-hidden="true" />
           Full 4-act recap via ZIP or diary.csv · Processed on this device
         </span>
-        <span className="meta-dot" aria-hidden="true">
-          ·
-        </span>
         <a
           className="help"
           href="https://letterboxd.com/settings/data/"

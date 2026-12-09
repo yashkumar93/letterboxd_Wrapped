@@ -5,7 +5,7 @@ import Papa from "papaparse";
 import { DiaryExplorer, type SavedFilm } from "@/components/DiaryExplorer";
 import Link from "next/link";
 import JSZip from "jszip";
-import { Film as Reel } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Film as Reel } from "lucide-react";
 import {
   type Film,
   type Catalog,
@@ -464,7 +464,7 @@ export default function Credits() {
 
   function goToAct(next: number) {
     if (next === act) return;
-    setTitleMotion("chapter");
+    setTitleMotion(null);
     setAct(next);
   }
 
@@ -576,29 +576,30 @@ export default function Credits() {
       </label>
     </>
   );
+  const siteBrand = (
+    <>
+      <span className="brand-mark"><Reel size={17} aria-hidden="true" /></span>
+      Letterboxd Wrapped
+    </>
+  );
+  const mainTitle = stage === "upload" ? "landing-title" : stage === "guess" ? "guess-title" : "wrapped-title";
   return (
     <AtmosphereProvider paused={calm || receiptsOpen || !!busy} skin={activeSkin}>
-      <main data-skin={activeSkin} className={"credits " + (calm ? "calm" : "")}>
-        <header
-          className={
-            stage === "upload" ? "site-header site-header-minimal" : "site-header"
-          }
-        >
+      <div data-skin={activeSkin} className={"credits " + (calm ? "calm" : "")}>
+        <a className="skip-link" href={"#" + mainTitle}>Skip to content</a>
+        <header id="site-header" className="site-header">
           {stage === "upload" ? (
-            <nav className="header-links" aria-label="Page sections">
-              <span className="edition-pill">2026 Edition</span>
-              <a href="#programme-title">In your recap</a>
-            </nav>
+            <div className="header-identity">
+              <span className="brand">{siteBrand}</span>
+              <nav className="header-links" aria-label="Page sections">
+                <a href="#programme-title">In your recap <ArrowDown size={14} aria-hidden="true" /></a>
+              </nav>
+            </div>
           ) : (
-            <Link className="brand" href="/" onClick={resetRecap}>
-              <span className="brand-mark">
-                <Reel size={19} aria-hidden="true" />
-              </span>
-              Letterboxd Wrapped
-            </Link>
+            <Link className="brand" href="/" onClick={resetRecap}>{siteBrand}</Link>
           )}
           <div className="header-controls">
-            <MusicToggleButton enabled={music.enabled} toggle={music.toggle} calm={calm} />
+            <MusicToggleButton enabled={music.enabled} starting={music.starting} toggle={music.toggle} calm={calm} />
             <label
               className="calm-control"
               title={reducedMotion ? "Enabled by your system’s reduced motion preference" : undefined}
@@ -612,12 +613,13 @@ export default function Credits() {
               Calm mode
             </label>
           </div>
-          {music.error && <p className="music-error" role="status">{music.error}</p>}
+          <p className={music.error ? "music-error" : "sr-only"} role="status">{music.error}</p>
         </header>
+        <main>
         {stage === "upload" ? (
           <>
             <section
-              className="landing search-stage ambient-section"
+              className="landing"
               aria-labelledby="landing-title"
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
@@ -626,15 +628,8 @@ export default function Credits() {
                 if (!loading && file) void open(file);
               }}
             >
-              <AmbientSectionParticles variant="hero" seed="landing" />
               <div className="search-center">
-                <div className="search-brand" aria-hidden="true">
-                  <span className="brand-mark">
-                    <Reel size={21} />
-                  </span>
-                  <span className="search-edition">2026 EDITION · LOCAL-FIRST</span>
-                </div>
-                <h1 id="landing-title" className="search-wordmark">
+                <h1 id="landing-title" className="search-wordmark" tabIndex={-1}>
                   Letterboxd <em>Wrapped</em>
                 </h1>
                 <p className="search-tagline">
@@ -653,11 +648,13 @@ export default function Credits() {
               </div>
             </section>
             <section
-              className="programme ambient-section"
+              className="programme"
               aria-labelledby="programme-title"
             >
-              <AmbientSectionParticles variant="compact" seed="programme" />
-              <h2 id="programme-title">In your recap</h2>
+              <div className="programme-header">
+                <h2 id="programme-title">In your recap</h2>
+                <span>2026 edition</span>
+              </div>
               <ol>
                 {acts.map((name, index) => (
                   <li key={name}>
@@ -789,20 +786,22 @@ export default function Credits() {
                 metadataWarning={catalogWarning}
               />
               {profileUsername && uploadControl}
-              <nav className="chapter-reel" aria-label="Chapter reel">
-                {acts.map((a, i) => (
-                  <button
-                    key={a}
-                    aria-current={i === act ? "step" : undefined}
-                    onClick={() => goToAct(i)}
-                  >
-                    <span className="act-number" aria-hidden="true">{actNumbers[i]}</span>
-                    <span>{a}</span>
-                  </button>
-                ))}
-              </nav>
+              <div id="story-details" className="story-navigation">
+                <h2>Detailed analytics</h2>
+                <nav className="chapter-reel" aria-label="Chapter reel">
+                  {acts.map((a, i) => (
+                    <button
+                      key={a}
+                      aria-current={i === act ? "step" : undefined}
+                      onClick={() => goToAct(i)}
+                    >
+                      <span className="act-number" aria-hidden="true">{actNumbers[i]}</span>
+                      <span>{a}</span>
+                    </button>
+                  ))}
+                </nav>
+              </div>
               <section
-                id="story-details"
                 className="panel story ambient-section"
                 aria-labelledby="story-heading"
                 tabIndex={0}
@@ -1165,12 +1164,11 @@ export default function Credits() {
                   </p>
                 )}
                 <div className="tools">
-                  <MusicToggleButton enabled={music.enabled} toggle={music.toggle} calm={calm} />
                   <button disabled={!act} onClick={() => goToAct(act - 1)}>
-                    ← Back
+                    <ArrowLeft size={16} aria-hidden="true" /> Back
                   </button>
                   <button disabled={act === 3} onClick={() => goToAct(act + 1)}>
-                    Next act →
+                    Next act <ArrowRight size={16} aria-hidden="true" />
                   </button>
                   <button
                     disabled={calm}
@@ -1179,25 +1177,28 @@ export default function Credits() {
                   >
                     {auto ? "Pause" : "Autoplay"}
                   </button>
+                  <MusicToggleButton enabled={music.enabled} starting={music.starting} toggle={music.toggle} calm={calm} />
                 </div>
                 {music.error && <p className="music-error" aria-hidden="true">{music.error}</p>}
               </section>
-              <DiaryExplorer
-                key={"explore" + period}
-                films={current}
-                catalog={catalog}
-                likes={likes}
-                watchlist={watchlist}
-                onFilm={(f) => openReceipts(f.title, [f])}
-              />
-              {!profileUsername && (
-                <Compare
-                  onInvite={() => event("invitation")}
-                  key={"crew" + period + JSON.stringify(hidden)}
-                  films={current.filter((f) => !hidden.includes(f.id))}
+              <div className="recap-tools">
+                <DiaryExplorer
+                  key={"explore" + period}
+                  films={current}
                   catalog={catalog}
+                  likes={likes}
+                  watchlist={watchlist}
+                  onFilm={(f) => openReceipts(f.title, [f])}
                 />
-              )}
+                {!profileUsername && (
+                  <Compare
+                    onInvite={() => event("invitation")}
+                    key={"crew" + period + JSON.stringify(hidden)}
+                    films={current.filter((f) => !hidden.includes(f.id))}
+                    catalog={catalog}
+                  />
+                )}
+              </div>
               <ShareStudio
                 key={period}
                 films={current}
@@ -1217,6 +1218,11 @@ export default function Credits() {
           )}
         </>
       )}
+      </main>
+      <footer className="site-footer">
+        <span><Reel size={16} aria-hidden="true" /> An independent recap for Letterboxd users</span>
+        <a href="#site-header">Back to top <ArrowUp size={14} aria-hidden="true" /></a>
+      </footer>
       <dialog
         className="receipts"
         ref={dialog}
@@ -1252,7 +1258,7 @@ export default function Credits() {
           ))}
         </ul>
       </dialog>
-      </main>
+      </div>
     </AtmosphereProvider>
   );
 }
