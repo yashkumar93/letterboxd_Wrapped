@@ -855,11 +855,22 @@ export function AmbientSectionParticles({
         cancelFrame();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
+        canvas.dataset.ambientState = "collapsed";
         return;
       }
 
       if (isStaticState()) {
         cancelFrame();
+        canvas.dataset.ambientState =
+          configRef.current.mode === "static"
+            ? "static-mode"
+            : isReducedMotion
+              ? "static-reduced"
+              : isHostCalm
+                ? "static-calm"
+                : pausedRef.current
+                  ? "static-paused"
+                  : "static";
         if (isReducedMotion || isHostCalm || configRef.current.mode === "static") {
           rebuildPool(true);
           renderFrame(true);
@@ -875,8 +886,10 @@ export function AmbientSectionParticles({
       }
 
       if (shouldAnimate()) {
+        canvas.dataset.ambientState = "running";
         scheduleFrame();
       } else {
+        canvas.dataset.ambientState = !isIntersecting ? "offscreen" : "paused";
         cancelFrame();
       }
     };
