@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -16,8 +16,9 @@ const dm = localFont({
   display: "swap",
 });
 export const metadata: Metadata = {
-  title: "Credits · Your year in cinema",
-  description: "A private, local-first year in review for Letterboxd users.",
+  title: "Letterboxd Wrapped · Your cinema year, unspooled",
+  description:
+    "Every screening. Every star. Your cinema year, unspooled in a private, local-first recap for Letterboxd users.",
 };
 export default function RootLayout({
   children,

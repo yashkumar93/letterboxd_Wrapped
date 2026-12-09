@@ -25,7 +25,7 @@ function encode(fp: Fingerprint) {
 }
 function decode(link: string): Fingerprint {
   const data = link.split("#taste=")[1];
-  if (!data || data.length > 8000) throw Error("Choose a Credits taste link.");
+  if (!data || data.length > 8000) throw Error("Choose a Letterboxd Wrapped taste link.");
   const fp = JSON.parse(
     new TextDecoder().decode(
       Uint8Array.from(

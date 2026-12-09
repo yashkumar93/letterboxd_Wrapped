@@ -54,7 +54,7 @@ export function CreatorKit({
     ctx.fillRect(0, 0, 1600, 900);
     ctx.fillStyle = "#ff9975";
     ctx.font = "34px monospace";
-    ctx.fillText("C R E D I T S  /  COMMUNITY WRAPPED", 90, 110);
+    ctx.fillText("LETTERBOXD WRAPPED / COMMUNITY EDITION", 90, 110);
     ctx.fillStyle = "#fff3dc";
     ctx.font = "94px Georgia";
     ctx.fillText(result.name, 90, 280, 1420);

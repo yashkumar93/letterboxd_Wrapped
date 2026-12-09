@@ -178,7 +178,7 @@ export function ShareStudio({
     const unit = Math.min(width, height);
     if (!sticker)
       line(
-        "Credits / " + period,
+        "Letterboxd Wrapped / " + period,
         height * 0.09,
         unit * 0.032,
         accent,
@@ -465,7 +465,9 @@ export function ShareStudio({
         );
         download(
           video,
-          "credits-" + kind + (video.type.includes("mp4") ? ".mp4" : ".webm"),
+          "letterboxd-wrapped-" +
+            kind +
+            (video.type.includes("mp4") ? ".mp4" : ".webm"),
         );
       } else if (mode === "Save all") {
         const zip = new JSZip();
@@ -473,7 +475,7 @@ export function ShareStudio({
           zip.file(type + ".png", await blob(artwork(type)));
         download(
           await zip.generateAsync({ type: "blob" }),
-          "credits-" + period + ".zip",
+          "letterboxd-wrapped-" + period + ".zip",
         );
       } else if (mode === "Create preview link") {
         const payload = {
@@ -497,7 +499,7 @@ export function ShareStudio({
         );
       } else {
         const png = await blob(artwork(kind));
-        const file = new File([png], "credits-" + kind + ".png", {
+        const file = new File([png], "letterboxd-wrapped-" + kind + ".png", {
           type: "image/png",
         });
         if (mode === "Copy PNG")

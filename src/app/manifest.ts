@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Credits · Your year in cinema",
-    short_name: "Credits",
+    name: "Letterboxd Wrapped · Your cinema year, unspooled",
+    short_name: "Letterboxd Wrapped",
     start_url: "/",
     display: "standalone",
     background_color: "#101820",

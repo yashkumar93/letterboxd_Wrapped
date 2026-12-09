@@ -6,60 +6,72 @@ import { ArrowUpRight, LockKeyhole, Upload } from "lucide-react";
 export function DiaryUpload({
   disabled,
   busy,
-  status,
   onOpen,
+  formatsId,
 }: {
   disabled: boolean;
   busy: boolean;
-  status: ReactNode;
+  status?: ReactNode;
   onOpen: (file: File) => void;
+  formatsId?: string;
 }) {
-  const formats = useId();
+  const generatedId = useId();
+  const resolvedId = formatsId ?? generatedId;
   return (
-    <details className="diary-upgrade">
-      <summary>Want to know more about your year?</summary>
-      <p>
-        Upload your Letterboxd diary for a recap based on every screening in your export.
-      </p>
-      <div className="import-actions">
-        <label
-          className="upload"
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={(event) => {
-            event.preventDefault();
-            const file = event.dataTransfer.files[0];
-            if (!disabled && file) onOpen(file);
-          }}
-        >
-          <Upload size={18} aria-hidden="true" />
-          {busy ? "Opening your diary" : "Upload your diary"}
-          <input
-            aria-label="Upload your diary"
-            aria-describedby={formats}
-            type="file"
-            accept=".csv,.zip"
-            disabled={disabled}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) onOpen(file);
-              event.target.value = "";
-            }}
-          />
-        </label>
+    <label
+      className="upload search-secondary"
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault();
+        const file = event.dataTransfer.files[0];
+        if (!disabled && file) onOpen(file);
+      }}
+    >
+      <Upload size={17} aria-hidden="true" />
+      {busy ? "Opening your diary…" : "Upload diary export"}
+      <input
+        aria-label="Upload your diary"
+        aria-describedby={resolvedId}
+        type="file"
+        accept=".csv,.zip"
+        disabled={disabled}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) onOpen(file);
+          event.target.value = "";
+        }}
+      />
+    </label>
+  );
+}
+
+export function DiaryUploadMeta({
+  formatsId,
+  status,
+}: {
+  formatsId: string;
+  status: ReactNode;
+}) {
+  return (
+    <>
+      <div className="search-export-meta" id={formatsId}>
+        <span className="import-note">
+          <LockKeyhole size={14} aria-hidden="true" />
+          Full 4-act recap via ZIP or diary.csv · Processed on this device
+        </span>
+        <span className="meta-dot" aria-hidden="true">
+          ·
+        </span>
         <a
           className="help"
           href="https://letterboxd.com/settings/data/"
           target="_blank"
           rel="noreferrer"
         >
-          Get my export <ArrowUpRight size={15} aria-hidden="true" />
+          Get my export <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       </div>
-      <small id={formats} className="import-note">
-        <LockKeyhole size={14} aria-hidden="true" />
-        ZIP or diary.csv. Processed on this device.
-      </small>
       {status}
-    </details>
+    </>
   );
 }

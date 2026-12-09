@@ -75,7 +75,7 @@ export async function GET(req: Request) {
           h(
             "div",
             { style: { fontSize: 32, color: "#ff906b" } },
-            "CREDITS / " + card.period,
+            "LETTERBOXD WRAPPED / " + card.period,
           ),
           h("div", { style: { fontSize: 88 } }, card.primary),
           h(
@@ -91,7 +91,7 @@ export async function GET(req: Request) {
       /&/g,
       "&amp;",
     );
-    const title = card.primary + " · Credits " + card.period;
+    const title = card.primary + " · Letterboxd Wrapped " + card.period;
     return new Response(
       '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
         title +
@@ -105,7 +105,7 @@ export async function GET(req: Request) {
         title +
         " with " +
         card.films +
-        ' screenings"><p><a style="color:white" href="/?invite=card">Make your own Credits</a></p></main></html>',
+        ' screenings"><p><a style="color:white" href="/?invite=card">Make your own Letterboxd Wrapped</a></p></main></html>',
       {
         headers: {
           "Content-Type": "text/html; charset=utf-8",

@@ -58,7 +58,7 @@ export function AwardsSeason({ films }: { films: Film[] }) {
     ctx.fillRect(0, 0, 1080, 1350);
     ctx.fillStyle = "#ff9975";
     ctx.font = "32px monospace";
-    ctx.fillText("C R E D I T S  /  98th Academy Awards", 72, 110);
+    ctx.fillText("LETTERBOXD WRAPPED / 98th Academy Awards", 72, 110);
     ctx.fillStyle = "#fff3dc";
     ctx.font = "80px Georgia";
     ctx.fillText("My awards ballot", 72, 240);
@@ -77,7 +77,7 @@ export function AwardsSeason({ films }: { films: Film[] }) {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "credits-awards-ballot.png";
+      link.download = "letterboxd-wrapped-awards-ballot.png";
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     });

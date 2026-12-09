@@ -16,7 +16,7 @@ function parseCapsule(raw: string): Capsule {
     !/^\d{4}-12-01$/.test(value.unlock) ||
     !Number.isFinite(Date.parse(value.unlock))
   ) {
-    throw new Error("Choose a valid Credits time capsule.");
+    throw new Error("Choose a valid Letterboxd Wrapped time capsule.");
   }
   return value;
 }
@@ -50,7 +50,7 @@ export function TimeCapsule() {
           );
           const anchor = document.createElement("a");
           anchor.href = url;
-          anchor.download = "credits-time-capsule.json";
+          anchor.download = "letterboxd-wrapped-time-capsule.json";
           anchor.click();
           setTimeout(() => URL.revokeObjectURL(url), 10000);
           setStatus("Saved. Opens on " + value.unlock + ".");
@@ -81,7 +81,7 @@ export function TimeCapsule() {
               setStatus("Capsule loaded. Opens on " + value.unlock + ".");
             } catch {
               setCapsule(null);
-              setStatus("Choose a valid Credits time capsule.");
+              setStatus("Choose a valid Letterboxd Wrapped time capsule.");
             }
           }}
         />

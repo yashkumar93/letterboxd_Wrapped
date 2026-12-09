@@ -163,7 +163,7 @@ export function WrappedCards({
       });
       const blob = await new Promise<Blob | null>((resolve) => image.toBlob(resolve));
       if (!blob) throw Error("Couldn’t create the image.");
-      download(blob, `credits-${card.theme}.png`);
+      download(blob, `letterboxd-wrapped-${card.theme}.png`);
       setSaveStatus("Card saved.");
     } catch {
       setSaveStatus("Couldn’t save this card. Try again or use Share Studio.");
@@ -221,7 +221,7 @@ export function WrappedCards({
         >
           <div className="wrapped-card-art" aria-hidden="true" />
           <div className="wrapped-card-top">
-            <span><Clapperboard size={19} aria-hidden="true" /> Credits</span>
+            <span><Clapperboard size={19} aria-hidden="true" /> Letterboxd Wrapped</span>
             <span>{username ? `${edition} · Public feed preview` : edition}</span>
           </div>
           <div className="wrapped-card-content">

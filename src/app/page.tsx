@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Papa from "papaparse";
 import { DiaryExplorer, type SavedFilm } from "@/components/DiaryExplorer";
-import Image from "next/image";
 import Link from "next/link";
 import JSZip from "jszip";
 import { Film as Reel, Ticket } from "lucide-react";
@@ -23,7 +22,7 @@ import { LocalPersona } from "@/components/LocalPersona";
 import { MiniWrapped } from "@/components/MiniWrapped";
 import { AwardsSeason } from "@/components/AwardsSeason";
 import { QuickPeek } from "@/components/QuickPeek";
-import { DiaryUpload } from "@/components/DiaryUpload";
+import { DiaryUpload, DiaryUploadMeta } from "@/components/DiaryUpload";
 import { WrappedCards } from "@/components/WrappedCards";
 import { CreatorKit } from "@/components/CreatorKit";
 import {
@@ -34,7 +33,6 @@ import { playCinemaScore } from "@/lib/cinema-score";
 import { editionFilms, editionLabel, previousEdition } from "@/lib/editions";
 import { countCliches, fourWordReview } from "@/lib/review-voice";
 import { readLetterboxdFeed } from "@/lib/letterboxd-feed";
-import cinemaAuditorium from "./assets/cinema-auditorium.webp";
 
 const acts = ["The Numbers", "Your Taste", "Your Voice", "What’s Next"];
 const actNumbers = ["I", "II", "III", "IV"];
@@ -504,7 +502,7 @@ export default function Credits() {
     scores.length
       ? Math.round((100 * scores.reduce((a, b) => a + b, 0)) / scores.length) +
         "% self-aware"
-      : "Roll the credits",
+      : "That’s a wrap",
   ];
   function openReceipts(label: string, films: Film[]) {
     setReceipts({ label, films, open: true });
@@ -586,12 +584,19 @@ export default function Credits() {
       </span>
     </div>
   );
+  const exportFormatsId = "diary-export-formats";
   const uploadControl = (
     <DiaryUpload
       disabled={!!loading}
       busy={loading === "export"}
-      status={loading === "export" ? loadStatus : errorNotice("export")}
+      formatsId={exportFormatsId}
       onOpen={(file) => void open(file)}
+    />
+  );
+  const uploadMeta = (
+    <DiaryUploadMeta
+      formatsId={exportFormatsId}
+      status={loading === "export" ? loadStatus : errorNotice("export")}
     />
   );
   const recapSettings = (
@@ -621,11 +626,25 @@ export default function Credits() {
   return (
     <AtmosphereProvider paused={calm || receiptsOpen || !!busy} skin={activeSkin}>
       <main data-skin={activeSkin} className={"credits " + (calm ? "calm" : "")}>
-        <header className="site-header">
-          <Link className="brand" href="/" onClick={resetRecap}>
-            <span className="brand-mark"><Reel size={19} aria-hidden="true" /></span>
-            Credits
-          </Link>
+        <header
+          className={
+            stage === "upload" ? "site-header site-header-minimal" : "site-header"
+          }
+        >
+          {stage === "upload" ? (
+            <nav className="header-links" aria-label="Page sections">
+              <span className="edition-pill">2026 Edition</span>
+              <a href="#programme-title">In your recap</a>
+              <a href="#extras-title">More tools</a>
+            </nav>
+          ) : (
+            <Link className="brand" href="/" onClick={resetRecap}>
+              <span className="brand-mark">
+                <Reel size={19} aria-hidden="true" />
+              </span>
+              Letterboxd Wrapped
+            </Link>
+          )}
           <label
             className="calm-control"
             title={reducedMotion ? "Enabled by your system’s reduced motion preference" : undefined}
@@ -641,34 +660,47 @@ export default function Credits() {
         </header>
         {stage === "upload" ? (
           <>
-            <section className="landing" aria-labelledby="landing-title">
-              <div className="intro">
-                <p className="edition-note">2026 year in review</p>
-                <h1 id="landing-title">
-                  Your year at<br /> the movies.
+            <section
+              className="landing search-stage ambient-section"
+              aria-labelledby="landing-title"
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                const file = event.dataTransfer.files[0];
+                if (!loading && file) void open(file);
+              }}
+            >
+              <AmbientSectionParticles variant="hero" seed="landing" />
+              <div className="search-center">
+                <div className="search-brand" aria-hidden="true">
+                  <span className="brand-mark">
+                    <Reel size={21} />
+                  </span>
+                  <span className="search-edition">2026 EDITION · LOCAL-FIRST</span>
+                </div>
+                <h1 id="landing-title" className="search-wordmark">
+                  Letterboxd <em>Wrapped</em>
                 </h1>
-                <p className="lede">
-                  Enter your Letterboxd username to see your viewing stats, favorite genres, and a recap you can share.
+                <p className="search-tagline">
+                  Every screening. Every star. Your cinema year, unspooled.
                 </p>
                 <QuickPeek
                   disabled={!!loading}
                   busy={loading === "profile"}
-                  status={loading === "profile" ? loadStatus : errorNotice("profile")}
+                  status={
+                    loading === "profile" ? loadStatus : errorNotice("profile")
+                  }
+                  secondaryAction={uploadControl}
+                  exportMeta={uploadMeta}
                   onLookup={(username) => void openProfile(username)}
-                />
-                {uploadControl}
-
-              </div>
-              <div className="hero-still">
-                <Image
-                  src={cinemaAuditorium}
-                  alt=""
-                  fetchPriority="high"
-                  unoptimized
                 />
               </div>
             </section>
-            <section className="programme" aria-labelledby="programme-title">
+            <section
+              className="programme ambient-section"
+              aria-labelledby="programme-title"
+            >
+              <AmbientSectionParticles variant="compact" seed="programme" />
               <h2 id="programme-title">In your recap</h2>
               <ol>
                 {acts.map((name, index) => (
@@ -1241,7 +1273,7 @@ export default function Credits() {
         </>
       )}
       <section className="extras" aria-labelledby="extras-title">
-        <h2 id="extras-title">More ways to use Credits</h2>
+        <h2 id="extras-title">More ways to explore your year</h2>
         <div className="extra-tools">
           {stage === "upload" && <CreatorKit />}
           <MiniWrapped films={profileUsername ? [] : films} />
@@ -1291,7 +1323,7 @@ export default function Credits() {
         </ul>
       </details>
       <footer className="site-footer">
-        <Ticket size={17} aria-hidden="true" /> An independent year in review for Letterboxd users.
+        <Ticket size={17} aria-hidden="true" /> Letterboxd Wrapped · An independent year in review for Letterboxd users.
       </footer>
       <dialog
         className="receipts"

@@ -62,7 +62,7 @@ export function MiniWrapped({ films }: { films: Film[] }) {
       <summary>Monthly Mini-Wrapped</summary>
       <p>
         Choose a month in the edition picker after importing a diary. You can
-        also install Credits from your browser menu.
+        also install Letterboxd Wrapped from your browser menu.
       </p>
       {!history ? (
         <button onClick={() => save({ reminder: false, entries: [] })}>
@@ -78,7 +78,7 @@ export function MiniWrapped({ films }: { films: Film[] }) {
                 save({ ...history, reminder: event.target.checked })
               }
             />{" "}
-            Show a reminder when I open Credits in a new month
+            Show a reminder when I open Letterboxd Wrapped in a new month
           </label>
           {history.reminder &&
             !history.entries.some((entry) =>
