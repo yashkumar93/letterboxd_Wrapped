@@ -1,104 +1,76 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useEffect, useState, useRef } from "react";
-import useSound from "use-sound";
+import { useEffect, useRef, useState } from "react";
+import { Volume2, VolumeX } from "lucide-react";
+import { createCinemaScore } from "@/lib/cinema-score";
 
-interface MusicToggleButtonProps {
-    audioSrc?: string;
-    autoPlay?: boolean;
+export function useCinemaMusic(act: number | null, identity: string, calm: boolean) {
+  const score = useRef<ReturnType<typeof createCinemaScore> | null>(null);
+  const [enabled, setEnabled] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    score.current?.setScene(act, identity);
+  }, [act, identity]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    function syncVisibility() {
+      score.current?.setAudible(!calm && !document.hidden);
+    }
+    syncVisibility();
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => document.removeEventListener("visibilitychange", syncVisibility);
+  }, [enabled, calm]);
+
+  useEffect(() => () => score.current?.dispose(), []);
+
+  function toggle() {
+    if (score.current) {
+      score.current.dispose();
+      score.current = null;
+      setEnabled(false);
+      return;
+    }
+    if (calm) return;
+
+    try {
+      const playback = createCinemaScore(act, identity);
+      score.current = playback;
+      setError("");
+      setEnabled(true);
+      void playback.ready.catch(() => {
+        if (score.current !== playback) return;
+        playback.dispose();
+        score.current = null;
+        setEnabled(false);
+        setError("Cinema music couldn’t start. Try again.");
+      });
+    } catch {
+      setError("Cinema music is unavailable in this browser.");
+    }
+  }
+
+  return { enabled, toggle, error };
 }
 
-export const MusicToggleButton = ({
-    audioSrc = "/audio/audio.m4a",
-    autoPlay = false
-}: MusicToggleButtonProps) => {
-    const bars = 5;
-    const hasAutoPlayed = useRef(false);
-
-    const getRandomHeights = () => {
-        return Array.from({ length: bars }, () => Math.random() * 0.8 + 0.2);
-    };
-
-    const [heights, setHeights] = useState(getRandomHeights());
-    const [isPlaying, setIsPlaying] = useState(false);
-
-    const [play, { pause }] = useSound(audioSrc, {
-        loop: true,
-        volume: 0.5,
-        onplay: () => setIsPlaying(true),
-        onend: () => setIsPlaying(false),
-        onpause: () => setIsPlaying(false),
-        onstop: () => setIsPlaying(false),
-        soundEnabled: true,
-    });
-
-    // Auto-play on mount if enabled
-    useEffect(() => {
-        if (autoPlay && !hasAutoPlayed.current) {
-            hasAutoPlayed.current = true;
-            // Small delay to ensure component is mounted
-            const timer = setTimeout(() => {
-                play();
-            }, 100);
-            return () => clearTimeout(timer);
-        }
-    }, [autoPlay, play]);
-
-    useEffect(() => {
-        if (isPlaying) {
-            const waveformIntervalId = setInterval(() => {
-                setHeights(getRandomHeights());
-            }, 100);
-
-            return () => {
-                clearInterval(waveformIntervalId);
-            };
-        }
-        setHeights(Array(bars).fill(0.1));
-    }, [isPlaying]);
-
-    const handleClick = () => {
-        if (isPlaying) {
-            pause();
-            setIsPlaying(false);
-            return;
-        }
-        play();
-        setIsPlaying(true);
-    };
-
-    return (
-        <motion.div
-            onClick={handleClick}
-            initial={{ padding: "10px" }}
-            whileHover={{ padding: "12px" }}
-            whileTap={{ scale: 0.95 }}
-            transition={{ duration: 0.3, type: "spring" }}
-            className="cursor-pointer rounded-full bg-white/10 hover:bg-white/20 transition-colors"
-            title={isPlaying ? "Pause music" : "Play music"}
-        >
-            <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="flex h-[18px] w-[24px] items-center justify-center gap-[2px]"
-            >
-                {heights.map((height, index) => (
-                    <motion.div
-                        key={index}
-                        className="w-[2px] rounded-full bg-white"
-                        initial={{ height: 4 }}
-                        animate={{
-                            height: Math.max(4, height * 16),
-                        }}
-                        transition={{
-                            type: "spring",
-                            stiffness: 300,
-                            damping: 10,
-                        }}
-                    />
-                ))}
-            </motion.div>
-        </motion.div>
-    );
-};
+export function MusicToggleButton({ enabled, toggle, calm }: {
+  enabled: boolean;
+  toggle: () => void;
+  calm: boolean;
+}) {
+  const Icon = enabled && !calm ? Volume2 : VolumeX;
+  return (
+    <button
+      type="button"
+      className="music-toggle"
+      aria-pressed={enabled}
+      disabled={calm && !enabled}
+      title={calm ? "Cinema music is paused in Calm mode" : undefined}
+      onClick={toggle}
+    >
+      <Icon size={16} aria-hidden="true" />
+      Cinema music
+    </button>
+  );
+}

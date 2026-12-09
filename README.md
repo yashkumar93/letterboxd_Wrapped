@@ -4,6 +4,8 @@ Run `npm ci` and `npm run dev` to open the app locally. Use `npm run build` and 
 
 Enter a Letterboxd username for a shareable recap based on recent public diary entries. The preview shows the dates it covers. To include the rest of the diary, open “Want to know more about your year?” and choose a Letterboxd export ZIP or diary.csv. The app keeps the diary in browser memory, uses Watched Date when present and offers every available year plus an all-time edition for uploaded data. Reloading clears the recap.
 
+Use **Cinema music** in the header to start the original ambient score. It plays from the landing page through the recap and changes with each act. The browser synthesizes the music locally. Calm mode and hidden tabs pause playback.
+
 ## Optional server features
 
 | Setting | Purpose |

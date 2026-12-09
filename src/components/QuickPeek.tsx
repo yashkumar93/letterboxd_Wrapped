@@ -46,7 +46,6 @@ export function QuickPeek({
             required
             maxLength={32}
             disabled={disabled}
-            aria-describedby="profile-lookup-note"
           />
         </div>
       </form>
@@ -62,9 +61,6 @@ export function QuickPeek({
         </button>
         {secondaryAction}
       </div>
-      <p id="profile-lookup-note" className="search-hint">
-        Instant preview from your public RSS feed · Username is sent to Letterboxd Wrapped and Letterboxd.
-      </p>
       {exportMeta}
       {status}
     </div>

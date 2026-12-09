@@ -5,7 +5,7 @@ import Papa from "papaparse";
 import { DiaryExplorer, type SavedFilm } from "@/components/DiaryExplorer";
 import Link from "next/link";
 import JSZip from "jszip";
-import { Film as Reel, Ticket } from "lucide-react";
+import { Film as Reel } from "lucide-react";
 import {
   type Film,
   type Catalog,
@@ -17,19 +17,15 @@ import {
 import { catalog as starters } from "@/lib/catalog";
 import { Compare } from "@/components/Compare";
 import { ShareStudio } from "@/components/ShareStudio";
-import { TimeCapsule } from "@/components/TimeCapsule";
 import { LocalPersona } from "@/components/LocalPersona";
-import { MiniWrapped } from "@/components/MiniWrapped";
-import { AwardsSeason } from "@/components/AwardsSeason";
+import { MusicToggleButton, useCinemaMusic } from "@/components/MusicToggleButton";
 import { QuickPeek } from "@/components/QuickPeek";
 import { DiaryUpload, DiaryUploadMeta } from "@/components/DiaryUpload";
 import { WrappedCards } from "@/components/WrappedCards";
-import { CreatorKit } from "@/components/CreatorKit";
 import {
   AmbientSectionParticles,
   AtmosphereProvider,
 } from "@/components/Particles";
-import { playCinemaScore } from "@/lib/cinema-score";
 import { editionFilms, editionLabel, previousEdition } from "@/lib/editions";
 import { countCliches, fourWordReview } from "@/lib/review-voice";
 import { readLetterboxdFeed } from "@/lib/letterboxd-feed";
@@ -109,8 +105,8 @@ export default function Credits() {
   const [profileUsername, setProfileUsername] = useState<string | null>(null);
   const [titleMotion, setTitleMotion] = useState<"chapter" | null>(null);
   const [tone, setTone] = useState("Plain"),
-    [calmMode, setCalmMode] = useState(false),
-    [noAI, setNoAI] = useState(true);
+    [calmMode, setCalmMode] = useState(false);
+  const noAI = true;
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion,
     prefersReducedMotion,
@@ -133,46 +129,23 @@ export default function Credits() {
   } | null>(null);
   const receiptsOpen = receipts?.open ?? false;
   const [hidden, setHidden] = useState<string[]>([]);
-  const [network, setNetwork] = useState<string[]>([]);
   const [likes, setLikes] = useState<SavedFilm[] | null>(null),
     [watchlist, setWatchlist] = useState<SavedFilm[]>([]);
-  const [audit, setAudit] = useState<string[]>([]),
-    [persona, setPersona] = useState("");
+  const [persona, setPersona] = useState("");
   const [skin, setSkin] = useState("35mm"),
     [commentary, setCommentary] = useState(false),
-    [bonus, setBonus] = useState(false),
-    [sound, setSound] = useState(false);
-  const audio = useRef<AudioContext | null>(null),
-    holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    [bonus, setBonus] = useState(false);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [auto, setAuto] = useState(false),
     [held, setHeld] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null),
     touch = useRef({ x: 0, y: 0 });
-  const [measure, setMeasure] = useState(false);
-  const counted = useRef(new Set<string>());
-  const request = (v: string) => setAudit((a) => [...a, v]);
-  function event(name: string) {
-    if (!measure || counted.current.has(name)) return;
-    counted.current.add(name);
-    const body = JSON.stringify({ event: name });
-    request("POST /api/events " + body);
-    void fetch("/api/events", {
-      method: "POST",
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      headers: { "Content-Type": "application/json" },
-      body,
-    }).catch(() => {});
+  const request = (_v: string) => {
+    void _v;
+  };
+  function event(_name: string) {
+    void _name;
   }
-  useEffect(() => {
-    const observer = new PerformanceObserver((list) =>
-      setNetwork((old) =>
-        Array.from(new Set([...old, ...list.getEntries().map((e) => e.name)])),
-      ),
-    );
-    observer.observe({ type: "resource", buffered: true });
-    return () => observer.disconnect();
-  }, []);
   useEffect(() => {
     if (receipts?.open && !dialog.current?.open) dialog.current?.showModal();
   }, [receipts]);
@@ -370,26 +343,9 @@ export default function Credits() {
   );
   const current = useMemo(() => editionFilms(films, period), [films, period]);
   const earlierPeriod = previousEdition(period);
-  useEffect(() => {
-    if (
-      stage === "story" &&
-      act === 3 &&
-      measure &&
-      !counted.current.has("complete")
-    ) {
-      counted.current.add("complete");
-      const body = JSON.stringify({ event: "complete" });
-      setAudit((a) => [...a, "POST /api/events " + body]);
-      void fetch("/api/events", {
-        method: "POST",
-        credentials: "omit",
-        referrerPolicy: "no-referrer",
-        headers: { "Content-Type": "application/json" },
-        body,
-      }).catch(() => {});
-    }
-  }, [stage, act, measure]);
   const s = useMemo(() => summarize(current, catalog), [current, catalog]);
+  const storyAct = stage === "story" ? act : null;
+  const music = useCinemaMusic(storyAct, s.primary, calm);
   const library = useMemo(() => summarize(films, catalog), [films, catalog]);
   const skins: { name: string; unlocked: boolean; requirement?: string }[] = [
     { name: "35mm", unlocked: true },
@@ -433,11 +389,9 @@ export default function Credits() {
     skins.find((option) => option.name === skin && option.unlocked)?.name ??
     "35mm";
   useEffect(() => {
-    if (!sound || calm || stage !== "story" || !audio.current) return;
-    const stop = playCinemaScore(audio.current, act, s.primary);
+    if (!music.enabled || calm || stage !== "story" || document.hidden) return;
     if (typeof navigator.vibrate === "function") navigator.vibrate(12);
-    return stop;
-  }, [act, calm, sound, stage, s.primary]);
+  }, [act, calm, music.enabled, stage, s.primary]);
   const previous = useMemo(
     () => (earlierPeriod ? editionFilms(films, earlierPeriod) : []),
     [earlierPeriod, films],
@@ -557,7 +511,6 @@ export default function Credits() {
     setAuto(false);
     setPersona("");
     setError(null);
-    setAudit([]);
     window.scrollTo(0, 0);
   }
   const payload = {
@@ -635,7 +588,6 @@ export default function Credits() {
             <nav className="header-links" aria-label="Page sections">
               <span className="edition-pill">2026 Edition</span>
               <a href="#programme-title">In your recap</a>
-              <a href="#extras-title">More tools</a>
             </nav>
           ) : (
             <Link className="brand" href="/" onClick={resetRecap}>
@@ -645,18 +597,22 @@ export default function Credits() {
               Letterboxd Wrapped
             </Link>
           )}
-          <label
-            className="calm-control"
-            title={reducedMotion ? "Enabled by your system’s reduced motion preference" : undefined}
-          >
-            <input
-              type="checkbox"
-              checked={calm}
-              disabled={reducedMotion}
-              onChange={(e) => setCalmMode(e.target.checked)}
-            />
-            Calm mode
-          </label>
+          <div className="header-controls">
+            <MusicToggleButton enabled={music.enabled} toggle={music.toggle} calm={calm} />
+            <label
+              className="calm-control"
+              title={reducedMotion ? "Enabled by your system’s reduced motion preference" : undefined}
+            >
+              <input
+                type="checkbox"
+                checked={calm}
+                disabled={reducedMotion}
+                onChange={(e) => setCalmMode(e.target.checked)}
+              />
+              Calm mode
+            </label>
+          </div>
+          {music.error && <p className="music-error" role="status">{music.error}</p>}
         </header>
         {stage === "upload" ? (
           <>
@@ -1209,19 +1165,7 @@ export default function Credits() {
                   </p>
                 )}
                 <div className="tools">
-                  <button
-                    disabled={calm}
-                    aria-pressed={sound && !calm}
-                    onClick={() => {
-                      if (!sound) {
-                        audio.current ??= new AudioContext();
-                        void audio.current.resume();
-                      }
-                      setSound(!sound);
-                    }}
-                  >
-                    {sound ? "Mute score" : "Enable score"}
-                  </button>
+                  <MusicToggleButton enabled={music.enabled} toggle={music.toggle} calm={calm} />
                   <button disabled={!act} onClick={() => goToAct(act - 1)}>
                     ← Back
                   </button>
@@ -1236,6 +1180,7 @@ export default function Credits() {
                     {auto ? "Pause" : "Autoplay"}
                   </button>
                 </div>
+                {music.error && <p className="music-error" aria-hidden="true">{music.error}</p>}
               </section>
               <DiaryExplorer
                 key={"explore" + period}
@@ -1272,59 +1217,6 @@ export default function Credits() {
           )}
         </>
       )}
-      <section className="extras" aria-labelledby="extras-title">
-        <h2 id="extras-title">More ways to explore your year</h2>
-        <div className="extra-tools">
-          {stage === "upload" && <CreatorKit />}
-          <MiniWrapped films={profileUsername ? [] : films} />
-          <TimeCapsule />
-          <AwardsSeason films={profileUsername ? [] : films.filter((film) => !hidden.includes(film.id))} />
-        </div>
-      </section>
-      <details className="privacy ambient-section">
-        <AmbientSectionParticles variant="compact" seed="privacy" />
-        <summary>What left your device</summary>
-        <label>
-          <input
-            type="checkbox"
-            checked={measure}
-            onChange={(e) => setMeasure(e.target.checked)}
-          />{" "}
-          Share anonymous usage counts
-        </label>
-        {" · "}
-        <label>
-          <input
-            type="checkbox"
-            checked={noAI}
-            onChange={(e) => setNoAI(e.target.checked)}
-          />{" "}
-          No-AI mode
-        </label>
-        <p>
-          Diaries are processed in memory. The public metadata download is the
-          same for every viewer.
-        </p>
-        <h3>Application requests and payloads</h3>
-        {audit.length ? (
-          <ul>
-            {audit.map((r, i) => (
-              <li key={i}>{r}</li>
-            ))}
-          </ul>
-        ) : (
-          <p>No application requests recorded.</p>
-        )}
-        <h3>Resources observed by this browser</h3>
-        <ul>
-          {network.map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ul>
-      </details>
-      <footer className="site-footer">
-        <Ticket size={17} aria-hidden="true" /> Letterboxd Wrapped · An independent year in review for Letterboxd users.
-      </footer>
       <dialog
         className="receipts"
         ref={dialog}
